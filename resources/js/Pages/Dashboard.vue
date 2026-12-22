@@ -11,20 +11,49 @@ import { Head } from '@inertiajs/vue3';
             <h2
                 class="text-xl font-semibold leading-tight text-gray-800"
             >
-                Dashboard
+                ようこそ、DevNotesへ
             </h2>
         </template>
 
         <div class="py-12">
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <div
-                    class="overflow-hidden bg-white shadow-sm sm:rounded-lg"
-                >
-                    <div class="p-6 text-gray-900">
-                        You're logged in!
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- メモ一覧カードプレースホルダー -->
+                    <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg p-6 text-gray-900 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">メモ一覧</h3>
+                            <p class="text-sm text-gray-600 mb-4">保存されたメモの一覧を確認・管理します。</p>
+                        </div>
+                        <div>
+                            <button
+                                type="button"
+                                disabled
+                                class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest opacity-50 cursor-not-allowed"
+                            >
+                                メモ一覧を見る (準備中)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 新規メモ作成カードプレースホルダー -->
+                    <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg p-6 text-gray-900 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">新規メモ作成</h3>
+                            <p class="text-sm text-gray-600 mb-4">新しいメモを素早く作成して保存します。</p>
+                        </div>
+                        <div>
+                            <button
+                                type="button"
+                                disabled
+                                class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest opacity-50 cursor-not-allowed"
+                            >
+                                新規作成 (準備中)
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </AuthenticatedLayout>
 </template>
+
