@@ -150,6 +150,34 @@ class NoteTest extends TestCase
 
         $response->assertSessionHasErrors(['title', 'status', 'category_id']);
     }
+
+    public function test_user_cannot_update_others_note(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $note = Note::factory()->create(['user_id' => $otherUser->id]);
+        $category = Category::create(['name' => 'General']);
+
+        $response = $this->actingAs($user)->put(route('notes.update', $note->id), [
+            'title' => '書き換えタイトル',
+            'body' => '書き換え本文',
+            'status' => 'published',
+            'category_id' => $category->id,
+        ]);
+
+        $response->assertStatus(403);
+    }
+
+    public function test_user_cannot_delete_others_note(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $note = Note::factory()->create(['user_id' => $otherUser->id]);
+
+        $response = $this->actingAs($user)->delete(route('notes.destroy', $note->id));
+
+        $response->assertStatus(403);
+    }
 }
 
 
