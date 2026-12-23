@@ -2,10 +2,18 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
+const props = defineProps({
+    categories: {
+        type: Array,
+        required: true,
+    },
+});
+
 const form = useForm({
     title: '',
     body: '',
     status: 'draft',
+    category_id: null,
 });
 
 const submit = () => {
@@ -46,6 +54,23 @@ const submit = () => {
                             />
                             <div v-if="form.errors.title" class="text-sm text-red-600 mt-1">
                                 {{ form.errors.title }}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="category_id" class="block text-sm font-medium text-gray-700">カテゴリ</label>
+                            <select
+                                id="category_id"
+                                v-model="form.category_id"
+                                class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                            >
+                                <option :value="null">なし</option>
+                                <option v-for="category in categories" :key="category.id" :value="category.id">
+                                    {{ category.name }}
+                                </option>
+                            </select>
+                            <div v-if="form.errors.category_id" class="text-sm text-red-600 mt-1">
+                                {{ form.errors.category_id }}
                             </div>
                         </div>
 

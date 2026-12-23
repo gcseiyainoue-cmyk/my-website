@@ -25,6 +25,7 @@ class StoreNoteRequest extends FormRequest
             'title' => ['required', 'string', 'max:100'],
             'body' => ['nullable', 'string'],
             'status' => ['required', 'in:draft,published'],
+            'category_id' => ['nullable', 'exists:categories,id'],
         ];
     }
 
@@ -42,6 +43,7 @@ class StoreNoteRequest extends FormRequest
             'body.string' => '本文は文字列で入力してください。',
             'status.required' => 'ステータスは必須です。',
             'status.in' => 'ステータスは下書きまたは公開を選択してください。',
+            'category_id.exists' => '選択されたカテゴリが無効です。',
         ];
     }
 }

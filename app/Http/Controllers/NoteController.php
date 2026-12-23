@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreNoteRequest;
 use App\Http\Requests\UpdateNoteRequest;
+use App\Models\Category;
 use App\Models\Note;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,6 +18,7 @@ class NoteController extends Controller
         $status = $request->input('status', 'all');
 
         $notes = $request->user()->notes()
+            ->with('category')
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('title', 'like', "%{$search}%")
@@ -40,7 +42,9 @@ class NoteController extends Controller
 
     public function create()
     {
-        return Inertia::render('Notes/Create');
+        return Inertia::render('Notes/Create', [
+            'categories' => Category::all(),
+        ]);
     }
 
     public function store(StoreNoteRequest $request)
@@ -56,6 +60,7 @@ class NoteController extends Controller
 
         return Inertia::render('Notes/Edit', [
             'note' => $note,
+            'categories' => Category::all(),
         ]);
     }
 

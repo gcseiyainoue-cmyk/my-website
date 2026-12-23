@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Note;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,9 +22,11 @@ class NoteTest extends TestCase
     public function test_authenticated_user_can_view_their_notes(): void
     {
         $user = User::factory()->create();
+        $category = Category::create(['name' => 'Laravel']);
 
         Note::factory()->create([
             'user_id' => $user->id,
+            'category_id' => $category->id,
             'title' => 'テストメモタイトル',
             'body' => 'テストメモ本文',
             'status' => 'published',
@@ -36,6 +39,7 @@ class NoteTest extends TestCase
             ->component('Notes/Index')
             ->has('notes', 1)
             ->where('notes.0.title', 'テストメモタイトル')
+            ->where('notes.0.category.name', 'Laravel')
         );
     }
     public function test_authenticated_user_can_view_note_create_screen(): void
@@ -45,23 +49,29 @@ class NoteTest extends TestCase
         $response = $this->actingAs($user)->get(route('notes.create'));
 
         $response->assertStatus(200);
-        $response->assertInertia(fn ($page) => $page->component('Notes/Create'));
+        $response->assertInertia(fn ($page) => $page
+            ->component('Notes/Create')
+            ->has('categories')
+        );
     }
 
-    public function test_authenticated_user_can_create_note(): void
+    public function test_authenticated_user_can_create_note_with_category(): void
     {
         $user = User::factory()->create();
+        $category = Category::create(['name' => 'Vue']);
 
         $response = $this->actingAs($user)->post(route('notes.store'), [
             'title' => '新しいメモのタイトル',
             'body' => '新しいメモの本文',
             'status' => 'published',
+            'category_id' => $category->id,
         ]);
 
         $response->assertRedirect(route('notes.index'));
 
         $this->assertDatabaseHas('notes', [
             'user_id' => $user->id,
+            'category_id' => $category->id,
             'title' => '新しいメモのタイトル',
             'body' => '新しいメモの本文',
             'status' => 'published',
@@ -75,9 +85,10 @@ class NoteTest extends TestCase
         $response = $this->actingAs($user)->post(route('notes.store'), [
             'title' => '',
             'status' => 'invalid-status',
+            'category_id' => 9999,
         ]);
 
-        $response->assertSessionHasErrors(['title', 'status']);
+        $response->assertSessionHasErrors(['title', 'status', 'category_id']);
     }
 
     public function test_authenticated_user_can_view_note_edit_screen(): void
@@ -91,6 +102,7 @@ class NoteTest extends TestCase
         $response->assertInertia(fn ($page) => $page
             ->component('Notes/Edit')
             ->has('note')
+            ->has('categories')
             ->where('note.id', $note->id)
         );
     }
@@ -98,6 +110,7 @@ class NoteTest extends TestCase
     public function test_authenticated_user_can_update_note(): void
     {
         $user = User::factory()->create();
+        $category = Category::create(['name' => 'Docker']);
         $note = Note::factory()->create([
             'user_id' => $user->id,
             'title' => '旧タイトル',
@@ -109,6 +122,7 @@ class NoteTest extends TestCase
             'title' => '新タイトル',
             'body' => '新本文',
             'status' => 'published',
+            'category_id' => $category->id,
         ]);
 
         $response->assertRedirect(route('notes.index'));
@@ -116,6 +130,7 @@ class NoteTest extends TestCase
         $this->assertDatabaseHas('notes', [
             'id' => $note->id,
             'user_id' => $user->id,
+            'category_id' => $category->id,
             'title' => '新タイトル',
             'body' => '新本文',
             'status' => 'published',
@@ -130,10 +145,12 @@ class NoteTest extends TestCase
         $response = $this->actingAs($user)->put(route('notes.update', $note->id), [
             'title' => '',
             'status' => 'invalid-status',
+            'category_id' => 9999,
         ]);
 
-        $response->assertSessionHasErrors(['title', 'status']);
+        $response->assertSessionHasErrors(['title', 'status', 'category_id']);
     }
 }
+
 
 

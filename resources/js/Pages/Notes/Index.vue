@@ -162,16 +162,24 @@ const formatDate = (dateString) => {
                                 <h3 class="text-lg font-semibold text-gray-900 truncate pr-2">
                                     {{ note.title }}
                                 </h3>
-                                <span
-                                    :class="[
-                                        'px-2.5 py-0.5 text-xs font-medium rounded-full',
-                                        note.status === 'published'
-                                            ? 'bg-green-100 text-green-800'
-                                            : 'bg-gray-100 text-gray-800'
-                                    ]"
-                                >
-                                    {{ note.status === 'published' ? '公開' : '下書き' }}
-                                </span>
+                                <div class="flex items-center space-x-2">
+                                    <span
+                                        v-if="note.category"
+                                        class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800"
+                                    >
+                                        {{ note.category.name }}
+                                    </span>
+                                    <span
+                                        :class="[
+                                            'px-2.5 py-0.5 text-xs font-medium rounded-full',
+                                            note.status === 'published'
+                                                ? 'bg-green-100 text-green-800'
+                                                : 'bg-gray-100 text-gray-800'
+                                        ]"
+                                    >
+                                        {{ note.status === 'published' ? '公開' : '下書き' }}
+                                    </span>
+                                </div>
                             </div>
                             <p class="text-sm text-gray-600 line-clamp-3 mb-4">
                                 {{ note.body }}
