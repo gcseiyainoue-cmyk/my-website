@@ -38,4 +38,46 @@ class NoteTest extends TestCase
             ->where('notes.0.title', 'テストメモタイトル')
         );
     }
+    public function test_authenticated_user_can_view_note_create_screen(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('notes.create'));
+
+        $response->assertStatus(200);
+        $response->assertInertia(fn ($page) => $page->component('Notes/Create'));
+    }
+
+    public function test_authenticated_user_can_create_note(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('notes.store'), [
+            'title' => '新しいメモのタイトル',
+            'body' => '新しいメモの本文',
+            'status' => 'published',
+        ]);
+
+        $response->assertRedirect(route('notes.index'));
+
+        $this->assertDatabaseHas('notes', [
+            'user_id' => $user->id,
+            'title' => '新しいメモのタイトル',
+            'body' => '新しいメモの本文',
+            'status' => 'published',
+        ]);
+    }
+
+    public function test_note_creation_requires_valid_data(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('notes.store'), [
+            'title' => '',
+            'status' => 'invalid-status',
+        ]);
+
+        $response->assertSessionHasErrors(['title', 'status']);
+    }
 }
+
