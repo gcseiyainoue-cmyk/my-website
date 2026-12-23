@@ -44,6 +44,13 @@ class NoteController extends Controller
 
         return redirect()->route('notes.index');
     }
+
+    public function destroy(Note $note)
+    {
+        $note->delete();
+
+        return redirect()->route('notes.index');
+    }
 }
 
 

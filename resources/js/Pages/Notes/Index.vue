@@ -1,6 +1,10 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import DangerButton from '@/Components/DangerButton.vue';
+import Modal from '@/Components/Modal.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 defineProps({
     notes: {
@@ -8,6 +12,28 @@ defineProps({
         required: true,
     },
 });
+
+const confirmingNoteDeletion = ref(false);
+const noteToDelete = ref(null);
+
+const confirmDelete = (note) => {
+    noteToDelete.value = note;
+    confirmingNoteDeletion.value = true;
+};
+
+const closeModal = () => {
+    confirmingNoteDeletion.value = false;
+    noteToDelete.value = null;
+};
+
+const deleteNote = () => {
+    if (!noteToDelete.value) return;
+
+    router.delete(route('notes.destroy', noteToDelete.value.id), {
+        preserveScroll: true,
+        onSuccess: () => closeModal(),
+    });
+};
 
 const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -73,16 +99,47 @@ const formatDate = (dateString) => {
                         </div>
                         <div class="text-xs text-gray-400 pt-4 border-t border-gray-100 flex justify-between items-center">
                             <span>作成日: {{ formatDate(note.created_at) }}</span>
-                            <Link
-                                :href="route('notes.edit', note.id)"
-                                class="text-indigo-600 hover:text-indigo-900 font-medium"
-                            >
-                                編集
-                            </Link>
+                            <div class="flex items-center space-x-3">
+                                <Link
+                                    :href="route('notes.edit', note.id)"
+                                    class="text-indigo-600 hover:text-indigo-900 font-medium"
+                                >
+                                    編集
+                                </Link>
+                                <button
+                                    @click="confirmDelete(note)"
+                                    type="button"
+                                    class="text-red-600 hover:text-red-900 font-medium"
+                                >
+                                    削除
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        <Modal :show="confirmingNoteDeletion" @close="closeModal">
+            <div class="p-6">
+                <h2 class="text-lg font-medium text-gray-900">
+                    本当に削除しますか？
+                </h2>
+                <p class="mt-1 text-sm text-gray-600">
+                    この操作は元に戻すことができません。本当にこのメモを削除しますか？
+                </p>
+                <div class="mt-6 flex justify-end">
+                    <SecondaryButton @click="closeModal">
+                        キャンセル
+                    </SecondaryButton>
+                    <DangerButton
+                        class="ms-3"
+                        @click="deleteNote"
+                    >
+                        削除する
+                    </DangerButton>
+                </div>
+            </div>
+        </Modal>
     </AuthenticatedLayout>
 </template>
