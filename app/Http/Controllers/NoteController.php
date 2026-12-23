@@ -13,10 +13,28 @@ class NoteController extends Controller
 {
     public function index(Request $request)
     {
-        $notes = $request->user()->notes()->latest()->get();
+        $search = $request->input('search');
+        $status = $request->input('status', 'all');
+
+        $notes = $request->user()->notes()
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                      ->orWhere('body', 'like', "%{$search}%");
+                });
+            })
+            ->when($status && $status !== 'all', function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->latest()
+            ->get();
 
         return Inertia::render('Notes/Index', [
             'notes' => $notes,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+            ],
         ]);
     }
 

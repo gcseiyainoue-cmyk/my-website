@@ -6,12 +6,41 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
-defineProps({
+const props = defineProps({
     notes: {
         type: Array,
         required: true,
     },
+    filters: {
+        type: Object,
+        default: () => ({ search: '', status: 'all' }),
+    },
 });
+
+const search = ref(props.filters.search || '');
+const status = ref(props.filters.status || 'all');
+
+let searchTimeout = null;
+const handleSearch = (e) => {
+    search.value = e.target.value;
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        updateFilters();
+    }, 300);
+};
+
+const setStatus = (newStatus) => {
+    status.value = newStatus;
+    updateFilters();
+};
+
+const updateFilters = () => {
+    router.get(
+        route('notes.index'),
+        { search: search.value, status: status.value },
+        { preserveState: true, replace: true }
+    );
+};
 
 const confirmingNoteDeletion = ref(false);
 const noteToDelete = ref(null);
@@ -67,8 +96,59 @@ const formatDate = (dateString) => {
 
         <div class="py-12">
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <!-- 検索・絞り込みエリア -->
+                <div class="mb-6 flex flex-col sm:flex-row gap-4 items-center justify-between bg-white p-4 shadow-sm sm:rounded-lg">
+                    <div class="w-full sm:w-1/3">
+                        <input
+                            type="text"
+                            :value="search"
+                            @input="handleSearch"
+                            placeholder="キーワード検索..."
+                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
+                        />
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto justify-end">
+                        <button
+                            type="button"
+                            @click="setStatus('all')"
+                            :class="[
+                                'px-4 py-2 text-sm font-medium rounded-md transition',
+                                status === 'all'
+                                    ? 'bg-gray-800 text-white'
+                                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                            ]"
+                        >
+                            すべて
+                        </button>
+                        <button
+                            type="button"
+                            @click="setStatus('published')"
+                            :class="[
+                                'px-4 py-2 text-sm font-medium rounded-md transition',
+                                status === 'published'
+                                    ? 'bg-gray-800 text-white'
+                                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                            ]"
+                        >
+                            公開
+                        </button>
+                        <button
+                            type="button"
+                            @click="setStatus('draft')"
+                            :class="[
+                                'px-4 py-2 text-sm font-medium rounded-md transition',
+                                status === 'draft'
+                                    ? 'bg-gray-800 text-white'
+                                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                            ]"
+                        >
+                            下書き
+                        </button>
+                    </div>
+                </div>
+
                 <div v-if="notes.length === 0" class="overflow-hidden bg-white shadow-sm sm:rounded-lg p-6 text-gray-500 text-center">
-                    メモがありません。
+                    該当するメモが見つかりません。
                 </div>
 
                 <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
