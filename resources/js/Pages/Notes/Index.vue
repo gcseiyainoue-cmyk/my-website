@@ -73,6 +73,12 @@ const formatDate = (dateString) => {
                         </div>
                         <div class="text-xs text-gray-400 pt-4 border-t border-gray-100 flex justify-between items-center">
                             <span>作成日: {{ formatDate(note.created_at) }}</span>
+                            <Link
+                                :href="route('notes.edit', note.id)"
+                                class="text-indigo-600 hover:text-indigo-900 font-medium"
+                            >
+                                編集
+                            </Link>
                         </div>
                     </div>
                 </div>

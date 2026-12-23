@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreNoteRequest;
+use App\Http\Requests\UpdateNoteRequest;
+use App\Models\Note;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -28,6 +30,21 @@ class NoteController extends Controller
 
         return redirect()->route('notes.index');
     }
+
+    public function edit(Note $note)
+    {
+        return Inertia::render('Notes/Edit', [
+            'note' => $note,
+        ]);
+    }
+
+    public function update(UpdateNoteRequest $request, Note $note)
+    {
+        $note->update($request->validated());
+
+        return redirect()->route('notes.index');
+    }
 }
+
 
 
